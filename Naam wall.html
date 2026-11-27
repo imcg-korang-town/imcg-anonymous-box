@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,11 +12,12 @@
   <h1 class="text-2xl font-bold text-center">Naam Wall ✨</h1>
   <p class="text-center text-gray-500 text-sm mt-2">Apna naam chupke se bhejo</p>
   
-  <!-- TABS -->
+  <!-- TABS START - YEHI TAB HAI -->
   <div class="flex gap-2 mt-6">
     <button type="button" id="btnAnon" onclick="setMode('anon')" class="flex-1 py-3 rounded-2xl font-semibold bg-black text-white">Anonymous</button>
     <button type="button" id="btnNamed" onclick="setMode('named')" class="flex-1 py-3 rounded-2xl font-semibold bg-gray-100">Name + Class</button>
   </div>
+  <!-- TABS END -->
 
   <!-- NAME + CLASS FIELDS -->
   <div id="identityFields" style="display:none;">
@@ -34,7 +34,7 @@
       <option>Class 11</option>
       <option>Class 12</option>
     </select>
-    <p class="text-[12px] text-gray-500 mt-2 text-center">🔒 Ye Naam + Class sirf Admin dekhega. Admin aage secret rakhega.</p>
+    <p class="text-[12px] text-gray-500 mt-2 text-center">🔒 Ye Naam + Class sirf Admin dekhega.</p>
   </div>
 
   <p id="anonText" class="text-center text-gray-500 text-sm mt-4">Anonymous mode me tumhara naam nahi jayega.</p>
@@ -53,10 +53,8 @@ function setMode(mode){
   currentMode = mode;
   document.getElementById('identityFields').style.display = mode === 'named' ? 'block' : 'none';
   document.getElementById('anonText').style.display = mode === 'anon' ? 'block' : 'none';
-
   const btnAnon = document.getElementById('btnAnon');
   const btnNamed = document.getElementById('btnNamed');
-  
   if(mode === 'anon'){
     btnAnon.className = "flex-1 py-3 rounded-2xl font-semibold bg-black text-white";
     btnNamed.className = "flex-1 py-3 rounded-2xl font-semibold bg-gray-100";
@@ -74,7 +72,6 @@ const status = document.getElementById('status2');
 btn.addEventListener('click', async () => {
   let naam = "Anonymous";
   let sClass = "-";
-
   if(currentMode === 'named'){
     naam = naamInput.value.trim();
     sClass = classInput.value;
@@ -89,5 +86,37 @@ btn.addEventListener('click', async () => {
       return;
     }
   }
-
   btn.textContent = "Sending...";
+  btn.disabled = true;
+  const formData = {
+    access_key: "3373bc4d-9512-4846-a240-2b0584d320df",
+    subject: "New Naam Wall Entry - " + naam + " | " + sClass,
+    message: `Naam Wall pe naya naam:\n\nNaam: ${naam}\nClass: ${sClass}`,
+    from_name: "Naam Wall",
+    name: naam,
+    class: sClass
+  };
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formData)
+    });
+    const data = await res.json();
+    if(data.success){
+      status.textContent = "✅ Naam chala gaya!";
+      status.className = "text-center mt-4 text-sm text-green-600";
+      naamInput.value = "";
+      classInput.value = "";
+    } else { throw new Error(); }
+  } catch(e){
+    status.textContent = "❌ Error, dubara try karo";
+    status.className = "text-center mt-4 text-sm text-red-500";
+  }
+  btn.textContent = "Bhejo";
+  btn.disabled = false;
+});
+</script>
+
+</body>
+</html>
