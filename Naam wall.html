@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,7 +37,6 @@
     <p class="text-[12px] text-gray-500 mt-2 text-center">🔒 Ye Naam + Class sirf Admin dekhega. Admin aage secret rakhega.</p>
   </div>
 
-  <!-- ANONYMOUS KE LIYE CHOTA TEXT -->
   <p id="anonText" class="text-center text-gray-500 text-sm mt-4">Anonymous mode me tumhara naam nahi jayega.</p>
   
   <button id="btn2" class="w-full mt-4 bg-black text-white py-4 rounded-2xl font-semibold">
@@ -75,7 +75,6 @@ btn.addEventListener('click', async () => {
   let naam = "Anonymous";
   let sClass = "-";
 
-  // Agar Named mode hai to Naam + Class zaroori hai
   if(currentMode === 'named'){
     naam = naamInput.value.trim();
     sClass = classInput.value;
@@ -92,38 +91,3 @@ btn.addEventListener('click', async () => {
   }
 
   btn.textContent = "Sending...";
-  btn.disabled = true;
-
-  const formData = {
-    access_key: "3373bc4d-9512-4846-a240-2b0584d320df",
-    subject: "New Naam Wall Entry - " + naam + " | " + sClass,
-    message: `Naam Wall pe naya naam:\n\nNaam: ${naam}\nClass: ${sClass}`,
-    from_name: "Naam Wall",
-    name: naam,
-    class: sClass
-  };
-
-  try {
-    const res = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData)
-    });
-    const data = await res.json();
-    if(data.success){
-      status.textContent = "✅ Naam chala gaya!";
-      status.className = "text-center mt-4 text-sm text-green-600";
-      naamInput.value = "";
-      classInput.value = "";
-    } else { throw new Error(); }
-  } catch(e){
-    status.textContent = "❌ Error, dubara try karo";
-    status.className = "text-center mt-4 text-sm text-red-500";
-  }
-  btn.textContent = "Bhejo";
-  btn.disabled = false;
-});
-</script>
-
-</body>
-</html>
