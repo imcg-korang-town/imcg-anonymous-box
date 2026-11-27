@@ -12,8 +12,32 @@
   <h1 class="text-2xl font-bold text-center">Naam Wall ✨</h1>
   <p class="text-center text-gray-500 text-sm mt-2">Apna naam chupke se bhejo</p>
   
-  <input id="naam" type="text" placeholder="Naam yahan likho..." 
-  class="w-full mt-6 p-4 bg-gray-50 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black" />
+  <!-- TABS -->
+  <div class="flex gap-2 mt-6">
+    <button type="button" id="btnAnon" onclick="setMode('anon')" class="flex-1 py-3 rounded-2xl font-semibold bg-black text-white">Anonymous</button>
+    <button type="button" id="btnNamed" onclick="setMode('named')" class="flex-1 py-3 rounded-2xl font-semibold bg-gray-100">Name + Class</button>
+  </div>
+
+  <!-- NAME + CLASS FIELDS -->
+  <div id="identityFields" style="display:none;">
+    <input id="naam" type="text" placeholder="Apna Naam likho..." 
+    class="w-full mt-4 p-4 bg-gray-50 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black" />
+    
+    <select id="studentClass" class="w-full mt-3 p-4 bg-gray-50 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black">
+      <option value="">Class Select Karo</option>
+      <option>Class 6</option>
+      <option>Class 7</option>
+      <option>Class 8</option>
+      <option>Class 9</option>
+      <option>Class 10</option>
+      <option>Class 11</option>
+      <option>Class 12</option>
+    </select>
+    <p class="text-[12px] text-gray-500 mt-2 text-center">🔒 Ye Naam + Class sirf Admin dekhega. Admin aage secret rakhega.</p>
+  </div>
+
+  <!-- ANONYMOUS KE LIYE CHOTA TEXT -->
+  <p id="anonText" class="text-center text-gray-500 text-sm mt-4">Anonymous mode me tumhara naam nahi jayega.</p>
   
   <button id="btn2" class="w-full mt-4 bg-black text-white py-4 rounded-2xl font-semibold">
     Bhejo
@@ -23,16 +47,48 @@
 </div>
 
 <script>
+let currentMode = 'anon';
+
+function setMode(mode){
+  currentMode = mode;
+  document.getElementById('identityFields').style.display = mode === 'named' ? 'block' : 'none';
+  document.getElementById('anonText').style.display = mode === 'anon' ? 'block' : 'none';
+
+  const btnAnon = document.getElementById('btnAnon');
+  const btnNamed = document.getElementById('btnNamed');
+  
+  if(mode === 'anon'){
+    btnAnon.className = "flex-1 py-3 rounded-2xl font-semibold bg-black text-white";
+    btnNamed.className = "flex-1 py-3 rounded-2xl font-semibold bg-gray-100";
+  } else {
+    btnNamed.className = "flex-1 py-3 rounded-2xl font-semibold bg-black text-white";
+    btnAnon.className = "flex-1 py-3 rounded-2xl font-semibold bg-gray-100";
+  }
+}
+
 const btn = document.getElementById('btn2');
 const naamInput = document.getElementById('naam');
+const classInput = document.getElementById('studentClass');
 const status = document.getElementById('status2');
 
 btn.addEventListener('click', async () => {
-  const naam = naamInput.value.trim();
-  if(!naam){
-    status.textContent = "Naam to likho...";
-    status.className = "text-center mt-4 text-sm text-red-500";
-    return;
+  let naam = "Anonymous";
+  let sClass = "-";
+
+  // Agar Named mode hai to Naam + Class zaroori hai
+  if(currentMode === 'named'){
+    naam = naamInput.value.trim();
+    sClass = classInput.value;
+    if(!naam){
+      status.textContent = "Naam to likho...";
+      status.className = "text-center mt-4 text-sm text-red-500";
+      return;
+    }
+    if(!sClass){
+      status.textContent = "Class bhi select karo...";
+      status.className = "text-center mt-4 text-sm text-red-500";
+      return;
+    }
   }
 
   btn.textContent = "Sending...";
@@ -40,9 +96,11 @@ btn.addEventListener('click', async () => {
 
   const formData = {
     access_key: "3373bc4d-9512-4846-a240-2b0584d320df",
-    subject: "New Naam Wall Entry",
-    message: `Naam Wall pe naya naam: ${naam}`,
-    from_name: "Naam Wall"
+    subject: "New Naam Wall Entry - " + naam + " | " + sClass,
+    message: `Naam Wall pe naya naam:\n\nNaam: ${naam}\nClass: ${sClass}`,
+    from_name: "Naam Wall",
+    name: naam,
+    class: sClass
   };
 
   try {
@@ -56,6 +114,7 @@ btn.addEventListener('click', async () => {
       status.textContent = "✅ Naam chala gaya!";
       status.className = "text-center mt-4 text-sm text-green-600";
       naamInput.value = "";
+      classInput.value = "";
     } else { throw new Error(); }
   } catch(e){
     status.textContent = "❌ Error, dubara try karo";
